@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Air Quality Monitor</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #05070a;
+    color: #ffffff;
+}
+
+/* ===== BACKGROUND ===== */
+
+body {
+    background:
+        linear-gradient(rgba(0,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,.025) 1px, transparent 1px),
+        #05070a;
+    background-size: 30px 30px;
+}
+
+/* ===== MAIN ===== */
+
+.dashboard {
+    width: 100vw;
+    height: 100vh;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+}
+
+/* ===== CARD ===== */
+
+.card {
+    position: relative;
+    overflow: hidden;
+
+    background:
+        linear-gradient(135deg,
+            rgba(255,255,255,.045),
+            rgba(255,255,255,.012));
+
+    border: 1px solid rgba(255,255,255,.13);
+
+    box-shadow:
+        inset 0 0 30px rgba(0,0,0,.5),
+        0 0 15px rgba(0,0,0,.5);
+
+    padding: 14px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    transition: .2s;
+}
+
+/* มุมตัดแบบ Industrial */
+
+.card::before,
+.card::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+}
+
+.card::before {
+    top: 0;
+    right: 0;
+    border-top: 2px solid var(--color);
+    border-right: 2px solid var(--color);
+}
+
+.card::after {
+    bottom: 0;
+    left: 0;
+    border-bottom: 2px solid var(--color);
+    border-left: 2px solid var(--color);
+}
+
+/* ===== CARD HEADER ===== */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title {
+    font-size: clamp(12px, 2vw, 18px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #d7d7d7;
+}
+
+.code {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #666;
+}
+
+/* ===== VALUE ===== */
+
+.value-box {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+}
+
+.value {
+    font-size: clamp(42px, 9vw, 90px);
+    line-height: .9;
+    font-weight: 800;
+    letter-spacing: -3px;
+    color: var(--color);
+
+    text-shadow:
+        0 0 10px var(--color),
+        0 0 25px var(--glow);
+}
+
+.unit {
+    font-size: clamp(11px, 2vw, 17px);
+    color: #aaa;
+    font-weight: 600;
+}
+
+/* ===== STATUS ===== */
+
+.status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    font-size: clamp(10px, 1.8vw, 14px);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: var(--color);
+    box-shadow: 0 0 10px var(--color);
+}
+
+.time {
+    color: #666;
+    font-size: 9px;
+}
+
+/* ===== BAR ===== */
+
+.bar {
+    width: 100%;
+    height: 3px;
+    background: #181b20;
+    margin-top: 8px;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 35%;
+    background: var(--color);
+    box-shadow: 0 0 10px var(--color);
+}
+
+/* ===== COLORS ===== */
+
+.pm {
+    --color: #00eaff;
+    --glow: rgba(0,234,255,.6);
+}
+
+.co2 {
+    --color: #00ff88;
+    --glow: rgba(0,255,136,.6);
+}
+
+.temp {
+    --color: #ffb000;
+    --glow: rgba(255,176,0,.6);
+}
+
+.rh {
+    --color: #b36bff;
+    --glow: rgba(179,107,255,.6);
+}
+
+/* ===== TOP STATUS ===== */
+
+.system {
+    position: fixed;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    z-index: 10;
+
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: #555;
+
+    pointer-events: none;
+}
+
+/* ===== MOBILE LANDSCAPE ===== */
+
+@media (orientation: landscape) and (max-height: 600px) {
+
+    .dashboard {
+        padding: 7px;
+        gap: 7px;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    .title {
+        font-size: 11px;
+    }
+
+    .value {
+        font-size: clamp(36px, 10vw, 65px);
+    }
+
+    .unit {
+        font-size: 10px;
+    }
+
+    .status {
+        font-size: 9px;
+    }
+
+    .time {
+        font-size: 7px;
+    }
+}
+
+/* ===== PORTRAIT ===== */
+
+@media (orientation: portrait) {
+
+    .dashboard {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 1fr);
+        overflow-y: auto;
+    }
+
+    body {
+        overflow-y: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+<main class="dashboard">
+
+    <!-- PM2.5 -->
+    <section class="card pm">
+
+        <div class="header">
+            <div class="title">PM2.5</div>
+            <div class="code">SENSOR / 01</div>
+        </div>
+
+        <div class="value-box">
+            <div class="value" id="pm25">12.4</div>
+            <div class="unit">µg/m³</div>
+        </div>
+
+        <div>
+            <div class="status-row">
+                <div class="status">
+                    <span class="dot"></span>
+                    <span id="pmStatus">GOOD</span>
+                </div>
+
+                <div class="time">LIVE</div>
+            </div>
+
+            <div class="bar">
+                <div class="bar-fill" id="pmBar"></div>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- CO2 -->
+    <section class="card co2">
+
+        <div class="header">
+            <div class="title">CO₂</div>
+            <div class="code">SENSOR / 02</div>
+        </div>
+
+        <div class="value-box">
+            <div class="value" id="co2">487</div>
+            <div class="unit">ppm</div>
+        </div>
+
+        <div>
+            <div class="status-row">
+                <div class="status">
+                    <span class="dot"></span>
+                    <span id="co2Status">EXCELLENT</span>
+                </div>
+
+                <div class="time">LIVE</div>
+            </div>
+
+            <div class="bar">
+                <div class="bar-fill" id="co2Bar"></div>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- TEMPERATURE -->
+    <section class="card temp">
+
+        <div class="header">
+            <div class="title">TEMPERATURE</div>
+            <div class="code">SENSOR / 03</div>
+        </div>
+
+        <div class="value-box">
+            <div class="value" id="temp">24.6</div>
+            <div class="unit">°C</div>
+        </div>
+
+        <div>
+            <div class="status-row">
+                <div class="status">
+                    <span class="dot"></span>
+                    <span id="tempStatus">NORMAL</span>
+                </div>
+
+                <div class="time">LIVE</div>
+            </div>
+
+            <div class="bar">
+                <div class="bar-fill" id="tempBar"></div>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- HUMIDITY -->
+    <section class="card rh">
+
+        <div class="header">
+            <div class="title">HUMIDITY</div>
+            <div class="code">SENSOR / 04</div>
+        </div>
+
+        <div class="value-box">
+            <div class="value" id="rh">52.3</div>
+            <div class="unit">%</div>
+        </div>
+
+        <div>
+            <div class="status-row">
+                <div class="status">
+                    <span class="dot"></span>
+                    <span id="rhStatus">OPTIMAL</span>
+                </div>
+
+                <div class="time">LIVE</div>
+            </div>
+
+            <div class="bar">
+                <div class="bar-fill" id="rhBar"></div>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+
+/* ==========================================
+   DEMO DATA
+   เปลี่ยนส่วนนี้เป็น Firebase ภายหลังได้
+========================================== */
+
+let data = {
+    pm25: 12.4,
+    co2: 487,
+    temp: 24.6,
+    rh: 52.3
+};
+
+
+/* ==========================================
+   UPDATE DISPLAY
+========================================== */
+
+function updateDisplay() {
+
+    document.getElementById("pm25").textContent =
+        data.pm25.toFixed(1);
+
+    document.getElementById("co2").textContent =
+        Math.round(data.co2);
+
+    document.getElementById("temp").textContent =
+        data.temp.toFixed(1);
+
+    document.getElementById("rh").textContent =
+        data.rh.toFixed(1);
+
+
+    /* PM2.5 */
+
+    let pmStatus =
+        data.pm25 <= 15 ? "GOOD" :
+        data.pm25 <= 25 ? "MODERATE" :
+        data.pm25 <= 35 ? "UNHEALTHY" :
+        "DANGER";
+
+    document.getElementById("pmStatus").textContent =
+        pmStatus;
+
+    document.getElementById("pmBar").style.width =
+        Math.min(data.pm25 / 35 * 100, 100) + "%";
+
+
+    /* CO2 */
+
+    let co2Status =
+        data.co2 <= 600 ? "EXCELLENT" :
+        data.co2 <= 800 ? "GOOD" :
+        data.co2 <= 1000 ? "MODERATE" :
+        "HIGH";
+
+    document.getElementById("co2Status").textContent =
+        co2Status;
+
+    document.getElementById("co2Bar").style.width =
+        Math.min(data.co2 / 1500 * 100, 100) + "%";
+
+
+    /* TEMP */
+
+    let tempStatus =
+        data.temp < 21 ? "COLD" :
+        data.temp <= 26 ? "NORMAL" :
+        "HOT";
+
+    document.getElementById("tempStatus").textContent =
+        tempStatus;
+
+    document.getElementById("tempBar").style.width =
+        Math.min(data.temp / 40 * 100, 100) + "%";
+
+
+    /* RH */
+
+    let rhStatus =
+        data.rh < 30 ? "VERY DRY" :
+        data.rh < 40 ? "DRY" :
+        data.rh <= 60 ? "OPTIMAL" :
+        data.rh <= 70 ? "HUMID" :
+        "VERY HUMID";
+
+    document.getElementById("rhStatus").textContent =
+        rhStatus;
+
+    document.getElementById("rhBar").style.width =
+        Math.min(data.rh, 100) + "%";
+}
+
+
+/* เริ่มต้น */
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>
+```
