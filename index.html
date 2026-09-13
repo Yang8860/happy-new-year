@@ -1,4 +1,4 @@
-<div class="header">
+        <div class="header">
             <div class="title">PM2.5</div>
         </div>
         <div class="header">
@@ -236,6 +236,7 @@ body {
     width: 35%;
     background: var(--color);
     box-shadow: 0 0 10px var(--color);
+    transition: width .4s ease;
 }
 
 /* ===== COLORS ===== */
@@ -311,7 +312,6 @@ body {
     }
 }
 
-/* ===== PORTRAIT ===== */
 
 @media (orientation: portrait) {
 
@@ -329,9 +329,10 @@ body {
 </head>
 
 <body>
-<main class="dashboard">
 
-    <!-- PM2.5 -->
+<div class="system" id="systemStatus">CONNECTING...</div>
+
+<main class="dashboard">
     <section class="card pm">
 
         <div class="header">
@@ -340,7 +341,7 @@ body {
         </div>
 
         <div class="value-box">
-            <div class="value" id="pm25">12.4</div>
+            <div class="value" id="pm25">--</div>
             <div class="unit">µg/m³</div>
         </div>
 
@@ -348,10 +349,10 @@ body {
             <div class="status-row">
                 <div class="status">
                     <span class="dot"></span>
-                    <span id="pmStatus">GOOD</span>
+                    <span id="pmStatus">--</span>
                 </div>
 
-                <div class="time">LIVE</div>
+                <div class="time" id="pmTime">LIVE</div>
             </div>
 
             <div class="bar">
@@ -360,9 +361,6 @@ body {
         </div>
 
     </section>
-
-
-    <!-- CO2 -->
     <section class="card co2">
 
         <div class="header">
@@ -371,7 +369,7 @@ body {
         </div>
 
         <div class="value-box">
-            <div class="value" id="co2">487</div>
+            <div class="value" id="co2">--</div>
             <div class="unit">ppm</div>
         </div>
 
@@ -379,10 +377,10 @@ body {
             <div class="status-row">
                 <div class="status">
                     <span class="dot"></span>
-                    <span id="co2Status">EXCELLENT</span>
+                    <span id="co2Status">--</span>
                 </div>
 
-                <div class="time">LIVE</div>
+                <div class="time" id="co2Time">LIVE</div>
             </div>
 
             <div class="bar">
@@ -391,9 +389,6 @@ body {
         </div>
 
     </section>
-
-
-    <!-- TEMPERATURE -->
     <section class="card temp">
 
         <div class="header">
@@ -402,7 +397,7 @@ body {
         </div>
 
         <div class="value-box">
-            <div class="value" id="temp">24.6</div>
+            <div class="value" id="temp">--</div>
             <div class="unit">°C</div>
         </div>
 
@@ -410,10 +405,10 @@ body {
             <div class="status-row">
                 <div class="status">
                     <span class="dot"></span>
-                    <span id="tempStatus">NORMAL</span>
+                    <span id="tempStatus">--</span>
                 </div>
 
-                <div class="time">LIVE</div>
+                <div class="time" id="tempTime">LIVE</div>
             </div>
 
             <div class="bar">
@@ -423,8 +418,6 @@ body {
 
     </section>
 
-
-    <!-- HUMIDITY -->
     <section class="card rh">
 
         <div class="header">
@@ -433,7 +426,7 @@ body {
         </div>
 
         <div class="value-box">
-            <div class="value" id="rh">52.3</div>
+            <div class="value" id="rh">--</div>
             <div class="unit">%</div>
         </div>
 
@@ -441,10 +434,10 @@ body {
             <div class="status-row">
                 <div class="status">
                     <span class="dot"></span>
-                    <span id="rhStatus">OPTIMAL</span>
+                    <span id="rhStatus">--</span>
                 </div>
 
-                <div class="time">LIVE</div>
+                <div class="time" id="rhTime">LIVE</div>
             </div>
 
             <div class="bar">
@@ -455,106 +448,123 @@ body {
     </section>
 
 </main>
-
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
 <script>
-
-/* ==========================================
-   DEMO DATA
-   เปลี่ยนส่วนนี้เป็น Firebase ภายหลังได้
-========================================== */
-
-let data = {
-    pm25: 12.4,
-    co2: 487,
-    temp: 24.6,
-    rh: 52.3
+const firebaseConfig = {
+  apiKey: "AIzaSyCokbsEKvgAA4rh8vCHllzN6JI6mAiMvO8",
+  authDomain: "aqh1-a489f.firebaseapp.com",
+  databaseURL: "https://aqh1-a489f-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "aqh1-a489f",
+  storageBucket: "aqh1-a489f.firebasestorage.app",
+  messagingSenderId: "55292262149",
+  appId: "1:55292262149:web:f6e22933a766062951a96c",
+  measurementId: "G-NX0PPETGZ6"
 };
 
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
-/* ==========================================
-   UPDATE DISPLAY
-========================================== */
+const currentRef = db.ref("Environment/Current");
+
+let data = {
+    pm25: null,
+    co2: null,
+    temp: null,
+    rh: null
+};
+
+const systemEl = document.getElementById("systemStatus");
 
 function updateDisplay() {
 
-    document.getElementById("pm25").textContent =
-        data.pm25.toFixed(1);
+    if (data.pm25 !== null) {
+        document.getElementById("pm25").textContent = Number(data.pm25).toFixed(1);
+    }
 
-    document.getElementById("co2").textContent =
-        Math.round(data.co2);
+    if (data.co2 !== null) {
+        document.getElementById("co2").textContent = Math.round(data.co2);
+    }
 
-    document.getElementById("temp").textContent =
-        data.temp.toFixed(1);
+    if (data.temp !== null) {
+        document.getElementById("temp").textContent = Number(data.temp).toFixed(1);
+    }
 
-    document.getElementById("rh").textContent =
-        data.rh.toFixed(1);
+    if (data.rh !== null) {
+        document.getElementById("rh").textContent = Number(data.rh).toFixed(1);
+    }
+    if (data.pm25 !== null) {
+        let pmStatus =
+            data.pm25 <= 15 ? "GOOD" :
+            data.pm25 <= 25 ? "MODERATE" :
+            data.pm25 <= 35 ? "UNHEALTHY" :
+            "DANGER";
 
+        document.getElementById("pmStatus").textContent = pmStatus;
+        document.getElementById("pmBar").style.width =
+            Math.min(data.pm25 / 35 * 100, 100) + "%";
+    }
+    if (data.co2 !== null) {
+        let co2Status =
+            data.co2 <= 600 ? "EXCELLENT" :
+            data.co2 <= 800 ? "GOOD" :
+            data.co2 <= 1000 ? "MODERATE" :
+            "HIGH";
 
-    /* PM2.5 */
+        document.getElementById("co2Status").textContent = co2Status;
+        document.getElementById("co2Bar").style.width =
+            Math.min(data.co2 / 1500 * 100, 100) + "%";
+    }
+    if (data.temp !== null) {
+        let tempStatus =
+            data.temp < 21 ? "COLD" :
+            data.temp <= 26 ? "NORMAL" :
+            "HOT";
 
-    let pmStatus =
-        data.pm25 <= 15 ? "GOOD" :
-        data.pm25 <= 25 ? "MODERATE" :
-        data.pm25 <= 35 ? "UNHEALTHY" :
-        "DANGER";
+        document.getElementById("tempStatus").textContent = tempStatus;
+        document.getElementById("tempBar").style.width =
+            Math.min(data.temp / 40 * 100, 100) + "%";
+    }
+    if (data.rh !== null) {
+        let rhStatus =
+            data.rh < 30 ? "VERY DRY" :
+            data.rh < 40 ? "DRY" :
+            data.rh <= 60 ? "OPTIMAL" :
+            data.rh <= 70 ? "HUMID" :
+            "VERY HUMID";
 
-    document.getElementById("pmStatus").textContent =
-        pmStatus;
-
-    document.getElementById("pmBar").style.width =
-        Math.min(data.pm25 / 35 * 100, 100) + "%";
-
-
-    /* CO2 */
-
-    let co2Status =
-        data.co2 <= 600 ? "EXCELLENT" :
-        data.co2 <= 800 ? "GOOD" :
-        data.co2 <= 1000 ? "MODERATE" :
-        "HIGH";
-
-    document.getElementById("co2Status").textContent =
-        co2Status;
-
-    document.getElementById("co2Bar").style.width =
-        Math.min(data.co2 / 1500 * 100, 100) + "%";
-
-
-    /* TEMP */
-
-    let tempStatus =
-        data.temp < 21 ? "COLD" :
-        data.temp <= 26 ? "NORMAL" :
-        "HOT";
-
-    document.getElementById("tempStatus").textContent =
-        tempStatus;
-
-    document.getElementById("tempBar").style.width =
-        Math.min(data.temp / 40 * 100, 100) + "%";
-
-
-    /* RH */
-
-    let rhStatus =
-        data.rh < 30 ? "VERY DRY" :
-        data.rh < 40 ? "DRY" :
-        data.rh <= 60 ? "OPTIMAL" :
-        data.rh <= 70 ? "HUMID" :
-        "VERY HUMID";
-
-    document.getElementById("rhStatus").textContent =
-        rhStatus;
-
-    document.getElementById("rhBar").style.width =
-        Math.min(data.rh, 100) + "%";
+        document.getElementById("rhStatus").textContent = rhStatus;
+        document.getElementById("rhBar").style.width =
+            Math.min(data.rh, 100) + "%";
+    }
+    const now = new Date().toLocaleTimeString("th-TH", { hour12: false });
+    ["pmTime", "co2Time", "tempTime", "rhTime"].forEach(id => {
+        document.getElementById(id).textContent = now;
+    });
 }
+currentRef.on("value", (snapshot) => {
 
+    const val = snapshot.val();
 
-/* เริ่มต้น */
+    if (!val) {
+        systemEl.textContent = "NO DATA";
+        return;
+    }
 
-updateDisplay();
+    data.pm25 = val.pm25 !== undefined ? val.pm25 : data.pm25;
+    data.co2  = val.co2  !== undefined ? val.co2  : data.co2;
+    data.temp = val.temperature !== undefined ? val.temperature : data.temp;
+    data.rh   = val.humidity   !== undefined ? val.humidity   : data.rh;
+
+    systemEl.textContent = "SYSTEM ONLINE — LIVE FROM FIREBASE";
+
+    updateDisplay();
+
+}, (error) => {
+    console.error("Firebase read error:", error);
+    systemEl.textContent = "CONNECTION ERROR";
+});
 
 </script>
 
