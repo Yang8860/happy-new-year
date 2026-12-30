@@ -1,572 +1,1203 @@
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
-        <div class="header">
-            <div class="title">PM2.5</div>
-        </div>
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-<title>Air Quality Monitor</title>
-
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    overflow-y: auto;
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: #05070a;
-    color: #ffffff;
-}
-
-/* ===== BACKGROUND ===== */
-
-body {
-    background:
-        linear-gradient(rgba(0,255,255,.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,255,255,.025) 1px, transparent 1px),
-        #05070a;
-    background-size: 30px 30px;
-}
-
-/* ===== MAIN ===== */
-
-.dashboard {
-    width: 100vw;
-    height: 100vh;
-    padding: 10px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 10px;
-}
-
-/* ===== CARD ===== */
-
-.card {
-    position: relative;
-    overflow: hidden;
-
-    background:
-        linear-gradient(135deg,
-            rgba(255,255,255,.045),
-            rgba(255,255,255,.012));
-
-    border: 1px solid rgba(255,255,255,.13);
-
-    box-shadow:
-        inset 0 0 30px rgba(0,0,0,.5),
-        0 0 15px rgba(0,0,0,.5);
-
-    padding: 14px;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-
-    transition: .2s;
-}
-
-/* มุมตัดแบบ Industrial */
-
-.card::before,
-.card::after {
-    content: "";
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    pointer-events: none;
-}
-
-.card::before {
-    top: 0;
-    right: 0;
-    border-top: 2px solid var(--color);
-    border-right: 2px solid var(--color);
-}
-
-.card::after {
-    bottom: 0;
-    left: 0;
-    border-bottom: 2px solid var(--color);
-    border-left: 2px solid var(--color);
-}
-
-/* ===== CARD HEADER ===== */
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.title {
-    font-size: clamp(12px, 2vw, 18px);
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: #d7d7d7;
-}
-
-.code {
-    font-size: 9px;
-    letter-spacing: 1px;
-    color: #666;
-}
-
-/* ===== VALUE ===== */
-
-.value-box {
-    display: flex;
-    align-items: baseline;
-    gap: 7px;
-}
-
-.value {
-    font-size: clamp(42px, 9vw, 90px);
-    line-height: .9;
-    font-weight: 800;
-    letter-spacing: -3px;
-    color: var(--color);
-
-    text-shadow:
-        0 0 10px var(--color),
-        0 0 25px var(--glow);
-}
-
-.unit {
-    font-size: clamp(11px, 2vw, 17px);
-    color: #aaa;
-    font-weight: 600;
-}
-
-/* ===== STATUS ===== */
-
-.status-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.status {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-
-    font-size: clamp(10px, 1.8vw, 14px);
-    font-weight: 700;
-    letter-spacing: 1px;
-}
-
-.dot {
-    width: 8px;
-    height: 8px;
-    background: var(--color);
-    box-shadow: 0 0 10px var(--color);
-}
-
-.time {
-    color: #666;
-    font-size: 9px;
-}
-
-/* ===== BAR ===== */
-
-.bar {
-    width: 100%;
-    height: 3px;
-    background: #181b20;
-    margin-top: 8px;
-}
-
-.bar-fill {
-    height: 100%;
-    width: 35%;
-    background: var(--color);
-    box-shadow: 0 0 10px var(--color);
-    transition: width .4s ease;
-}
-
-/* ===== COLORS ===== */
-
-.pm {
-    --color: #00eaff;
-    --glow: rgba(0,234,255,.6);
-}
-
-.co2 {
-    --color: #00ff88;
-    --glow: rgba(0,255,136,.6);
-}
-
-.temp {
-    --color: #ffb000;
-    --glow: rgba(255,176,0,.6);
-}
-
-.rh {
-    --color: #b36bff;
-    --glow: rgba(179,107,255,.6);
-}
-
-/* ===== TOP STATUS ===== */
-
-.system {
-    position: fixed;
-    top: 4px;
-    left: 50%;
-    transform: translateX(-50%);
-
-    z-index: 10;
-
-    font-size: 8px;
-    letter-spacing: 2px;
-    color: #555;
-
-    pointer-events: none;
-}
-
-/* ===== MOBILE LANDSCAPE ===== */
-
-@media (orientation: landscape) and (max-height: 600px) {
-
-    .dashboard {
-        padding: 7px;
-        gap: 7px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> 
+  <title>Happy New Year 2027 ❤️ ถึงเนย (BB.Noey)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Itim&family=Mali:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff5f7 0%, #ffe3ec 35%, #ffd6e0 68%, #fff1e6 100%);
+      --card-bg: rgba(255, 255, 255, 0.82);
+      --card-border: rgba(255, 255, 255, 0.96);
+      --paper-bg: linear-gradient(180deg, #fffdf9 0%, #fff6f8 100%);
+      --text-main: #5c374c;
+      --text-soft: #855a70;
+      --pink-primary: #ff5c8a;
+      --pink-soft: #ff85a2;
+      --gold-primary: #ffb703;
+      --shadow-soft: 0 18px 45px rgba(255, 92, 138, 0.16);
+      --shadow-glow: 0 0 28px rgba(255, 209, 102, 0.45);
+      --wire-color: rgba(168, 120, 140, 0.42);
+      --star-opacity: 0.4;
+      --bokeh-1: rgba(255, 133, 162, 0.25);
+      --bokeh-2: rgba(255, 209, 102, 0.24);
+      --transition-smooth: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .card {
-        padding: 10px;
+    body.night-mode {
+      --bg-gradient: linear-gradient(160deg, #1b1530 0%, #2d1e42 40%, #42224c 72%, #241935 100%);
+      --card-bg: rgba(45, 30, 66, 0.72);
+      --card-border: rgba(255, 209, 102, 0.3);
+      --paper-bg: linear-gradient(180deg, rgba(58, 38, 82, 0.94) 0%, rgba(44, 28, 63, 0.96) 100%);
+      --text-main: #fff2f6;
+      --text-soft: #e2c6d4;
+      --pink-primary: #ff7aa2;
+      --pink-soft: #ff9ebc;
+      --shadow-soft: 0 20px 55px rgba(0, 0, 0, 0.45);
+      --shadow-glow: 0 0 32px rgba(255, 209, 102, 0.55);
+      --wire-color: rgba(255, 224, 150, 0.35);
+      --star-opacity: 1;
+      --bokeh-1: rgba(255, 133, 162, 0.18);
+      --bokeh-2: rgba(255, 209, 102, 0.2);
     }
-
-    .title {
-        font-size: 11px;
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    .value {
-        font-size: clamp(36px, 10vw, 65px);
+    html {
+      scroll-behavior: smooth;
     }
-
-    .unit {
-        font-size: 10px;
-    }
-
-    .status {
-        font-size: 9px;
-    }
-
-    .time {
-        font-size: 7px;
-    }
-}
-
-
-@media (orientation: portrait) {
-
-    .dashboard {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(4, 1fr);
-        overflow-y: auto;
-    }
-
     body {
-        overflow-y: auto;
+      font-family: 'Mali', 'Itim', sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.7s ease, color 0.4s ease;
+      position: relative;
+      line-height: 1.8;
     }
-}
-</style>
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+    }
+    .script-font {
+      font-family: 'Dancing Script', cursive;
+      letter-spacing: 0.8px;
+    }
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(44px);
+      animation: floatBokeh 16s ease-in-out infinite alternate;
+    }
+    .bokeh:nth-child(1) { width: 260px; height: 260px; background: var(--bokeh-1); top: 8%; left: 6%; animation-duration: 14s; }
+    .bokeh:nth-child(2) { width: 320px; height: 320px; background: var(--bokeh-2); top: 20%; right: 6%; animation-duration: 18s; }
+    .bokeh:nth-child(3) { width: 240px; height: 240px; background: var(--bokeh-1); bottom: 14%; left: 14%; animation-duration: 15s; }
+    .bokeh:nth-child(4) { width: 290px; height: 290px; background: var(--bokeh-2); bottom: 8%; right: 12%; animation-duration: 19s; }
+    @keyframes floatBokeh {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(32px, -28px) scale(1.14); }
+    }
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: var(--star-opacity);
+      transition: opacity 0.7s ease;
+    }
+    .star {
+      position: absolute;
+      background: #fff9db;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255, 240, 175, 0.9);
+      animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50px;
+      z-index: 50;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 8px;
+    }
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: -2%;
+      width: 104%;
+      height: 36px;
+      border-bottom: 2px solid var(--wire-color);
+      border-radius: 50%;
+    }
+    .bulb {
+      position: relative;
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 15px;
+      animation: glowBulb var(--b-dur, 2.2s) ease-in-out infinite alternate;
+      animation-delay: var(--b-delay, 0s);
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 5px;
+      height: 4px;
+      background: #8a6c7a;
+      border-radius: 2px;
+    }
+    .bulb:nth-child(odd) {
+      background: #ffd166;
+      box-shadow: 0 0 11px #ffd166, 0 0 22px rgba(255, 209, 102, 0.72);
+      margin-top: 18px;
+    }
+    .bulb:nth-child(even) {
+      background: #ff9ebb;
+      box-shadow: 0 0 11px #ff85a2, 0 0 22px rgba(255, 133, 162, 0.72);
+      margin-top: 13px;
+    }
+    @keyframes glowBulb {
+      0% { opacity: 0.65; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+    .floating-controls {
+      position: fixed;
+      top: 46px;
+      right: 16px;
+      z-index: 150;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(255, 92, 138, 0.14);
+      transition: var(--transition-smooth);
+    }
+    .ctrl-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+    .ctrl-btn.active {
+      background: linear-gradient(135deg, #ff7aa2, #ffb703);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 20px 32px;
+      background: radial-gradient(circle at center, #ffe8ef 0%, #ffc2d4 62%, #ffa8c0 100%);
+      transition: opacity 0.8s ease, visibility 0.8s ease, transform 0.8s ease, background 0.7s ease;
+    }
+    body.night-mode .envelope-overlay {
+      background: radial-gradient(circle at center, #3b2354 0%, #241538 65%, #160e24 100%);
+    }
+    .envelope-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    .env-intro-text {
+      text-align: center;
+      margin-bottom: 18px;
+      color: #6b2c49;
+    }
+    body.night-mode .env-intro-text {
+      color: #ffeef4;
+    }
+    .env-intro-text .script-font {
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      color: #ff3e75;
+      text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85);
+      line-height: 1.15;
+    }
+    body.night-mode .env-intro-text .script-font {
+      color: #ffd166;
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.5);
+    }
+    .env-intro-text p {
+      font-size: clamp(0.96rem, 3vw, 1.12rem);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .lock-countdown-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cd-unit {
+      min-width: 66px;
+      padding: 10px 8px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 2px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 10px 26px rgba(255, 92, 138, 0.18);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    body.night-mode .cd-unit {
+      background: rgba(58, 36, 82, 0.8);
+      border-color: rgba(255, 209, 102, 0.42);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .cd-num {
+      display: block;
+      font-size: clamp(1.35rem, 4.4vw, 1.85rem);
+      font-weight: 700;
+      color: #ff4d7d;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    body.night-mode .cd-num {
+      color: #ffd166;
+    }
+    .cd-label {
+      display: block;
+      font-size: 0.76rem;
+      color: #855a70;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    body.night-mode .cd-label {
+      color: #e2c6d4;
+    }
+    .envelope-wrapper {
+      position: relative;
+      width: min(330px, 86vw);
+      height: 215px;
+      cursor: pointer;
+      perspective: 1000px;
+      animation: gentleFloat 3.2s ease-in-out infinite;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes shakeLocked {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      18% { transform: translateX(-10px) rotate(-3deg); }
+      36% { transform: translateX(10px) rotate(3deg); }
+      54% { transform: translateX(-7px) rotate(-2deg); }
+      72% { transform: translateX(7px) rotate(2deg); }
+    }
+    .envelope-wrapper.shaking {
+      animation: shakeLocked 0.55s ease;
+    }
+    .envelope-base {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #fff8fa, #ffe3ec);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(176, 48, 96, 0.28);
+      border: 2px solid #ffffff;
+      overflow: hidden;
+    }
+    .envelope-letter {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 14px;
+      height: 82%;
+      background: #fffdf9;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #ff9ebb;
+    }
+    .envelope-letter .mini-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.55rem;
+      color: #ff4d7d;
+    }
+    .envelope-letter p {
+      font-size: 0.92rem;
+      color: #6b3b52;
+      margin-top: 4px;
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #ff9ebb 0%, #ffb5cb 100%);
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-radius: 16px 16px 0 0;
+    }
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ffc2d4 0%, #ffadc5 100%);
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+      z-index: 3;
+      border-radius: 16px;
+    }
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe08a, #ffb703 65%, #e09100 100%);
+      box-shadow: 0 8px 22px rgba(224, 145, 0, 0.45), 0 0 0 6px rgba(255, 255, 255, 0.45);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      animation: sealPulse 1.8s ease-in-out infinite;
+      transition: transform 0.4s ease, opacity 0.4s ease, background 0.4s ease;
+    }
+    .wax-seal.is-locked {
+      background: radial-gradient(circle at 30% 30%, #ff9ebb, #ff5c8a 68%, #c93b67 100%);
+      box-shadow: 0 8px 22px rgba(201, 59, 103, 0.4), 0 0 0 6px rgba(255, 255, 255, 0.45);
+    }
+    @keyframes sealPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.08); }
+    }
+    .envelope-wrapper.is-opening .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .envelope-wrapper.is-opening .envelope-letter {
+      transform: translateY(-92px);
+    }
+    .envelope-wrapper.is-opening .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+    }
+    .main-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 112px 18px 40px;
+    }
+    .section-block {
+      margin-bottom: 64px;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .section-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 133, 162, 0.45);
+      color: var(--pink-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 16px rgba(255, 92, 138, 0.1);
+    }
+    body.night-mode .section-badge {
+      background: rgba(255, 209, 102, 0.16);
+      border-color: rgba(255, 209, 102, 0.4);
+      color: #ffd166;
+    }
+    .section-title {
+      font-size: clamp(1.7rem, 4.4vw, 2.45rem);
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+    .section-subtitle {
+      color: var(--text-soft);
+      font-size: clamp(0.94rem, 2.5vw, 1.06rem);
+      margin-top: 6px;
+    }
+    .hero-card {
+      position: relative;
+      text-align: center;
+      padding: clamp(36px, 6vw, 62px) clamp(20px, 5vw, 44px);
+      border-radius: 32px;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    .corner-svg {
+      position: absolute;
+      width: 88px;
+      height: 88px;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .corner-svg.tl { top: 8px; left: 8px; }
+    .corner-svg.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+    .corner-svg.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+    .corner-svg.br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+    .beating-heart {
+      font-size: clamp(3.4rem, 9vw, 4.8rem);
+      display: inline-block;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 0 20px rgba(255, 92, 138, 0.5));
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.16); }
+      28% { transform: scale(1.02); }
+      42% { transform: scale(1.12); }
+      70% { transform: scale(1); }
+    }
+    .hero-en-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.4rem, 6.8vw, 4.2rem);
+      background: linear-gradient(135deg, #ff4d7d, #ffb703, #ff7aa2);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .hero-th-headline {
+      font-size: clamp(1.3rem, 3.6vw, 1.95rem);
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .hero-desc {
+      max-width: 640px;
+      margin: 0 auto;
+      color: var(--text-soft);
+      font-size: clamp(0.96rem, 2.5vw, 1.1rem);
+    }
+    .letter-paper {
+      position: relative;
+      background: var(--paper-bg);
+      border-radius: 28px;
+      padding: clamp(28px, 6vw, 52px) clamp(22px, 6vw, 54px);
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--card-border);
+      overflow: hidden;
+    }
+    .letter-paper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(transparent, transparent 39px, rgba(255, 133, 162, 0.14) 40px);
+      pointer-events: none;
+    }
+    .letter-content {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(1rem, 2.4vw, 1.12rem);
+      line-height: 2.05;
+      color: var(--text-main);
+    }
+    .letter-greeting {
+      font-size: clamp(1.25rem, 3.2vw, 1.6rem);
+      font-weight: 700;
+      color: var(--pink-primary);
+      margin-bottom: 16px;
+    }
+    .letter-content p {
+      margin-bottom: 16px;
+      text-indent: 1.8em;
+    }
+    .letter-highlight {
+      background: linear-gradient(transparent 62%, rgba(255, 209, 102, 0.48) 62%);
+      padding: 0 4px;
+      font-weight: 600;
+      border-radius: 4px;
+    }
+    .letter-sign {
+      text-align: right;
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(255, 133, 162, 0.45);
+    }
+    .letter-sign .from-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--pink-primary);
+      margin-top: 4px;
+    }
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .wish-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow-soft);
+      transition: var(--transition-smooth);
+    }
+    .wish-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-glow);
+    }
+    .wish-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffe3ec, #fff0c2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 18px rgba(255, 133, 162, 0.22);
+    }
+    .wish-card h3 {
+      font-size: 1.15rem;
+      color: var(--pink-primary);
+      margin-bottom: 8px;
+    }
+    .wish-card p {
+      font-size: 0.96rem;
+      color: var(--text-soft);
+      line-height: 1.75;
+    }
+    .hug-box {
+      text-align: center;
+      padding: clamp(30px, 5vw, 48px) 20px;
+      border-radius: 32px;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-soft);
+    }
+    .hug-btn {
+      border: none;
+      background: linear-gradient(135deg, #ff4d7d 0%, #ff85a2 50%, #ffb703 100%);
+      color: #ffffff;
+      padding: 16px 36px;
+      border-radius: 999px;
+      font-family: 'Mali', sans-serif;
+      font-size: clamp(1.05rem, 3vw, 1.25rem);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(255, 77, 125, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .hug-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 18px 38px rgba(255, 77, 125, 0.5);
+    }
+    .hug-btn:active {
+      transform: scale(0.95);
+    }
+    .hug-counter-wrap {
+      font-size: 1.04rem;
+      color: var(--text-main);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .hug-counter-num {
+      display: inline-block;
+      color: var(--pink-primary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 0 6px;
+    }
+    .hug-message-popup {
+      min-height: 36px;
+      margin-top: 10px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--pink-primary);
+    }
+    .footer {
+      text-align: center;
+      padding: 28px 18px 64px;
+      color: var(--text-soft);
+      position: relative;
+      z-index: 10;
+    }
+    .footer .script-font {
+      font-size: 1.95rem;
+      color: var(--pink-primary);
+      margin-bottom: 6px;
+    }
+    .footer p {
+      font-size: 0.94rem;
+    }
+    .close-letter-btn {
+      margin-top: 18px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(255, 92, 138, 0.14);
+      transition: var(--transition-smooth);
+    }
+    .close-letter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: linear-gradient(135deg, #ff5c8a, #ffb703);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(255, 92, 138, 0.36);
+      z-index: 250;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      max-width: 92vw;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (max-width: 600px) {
+      .floating-controls {
+        top: 44px;
+        right: 10px;
+        left: 10px;
+        justify-content: center;
+      }
+      .ctrl-btn {
+        font-size: 0.76rem;
+        padding: 6px 11px;
+      }
+      .main-container {
+        padding-top: 124px;
+      }
+      .corner-svg {
+        width: 62px;
+        height: 62px;
+      }
+      .cd-unit {
+        min-width: 58px;
+        padding: 8px 6px;
+      }
+    }
+  </style>
 </head>
-
-<body>
-
-<div class="system" id="systemStatus">CONNECTING...</div>
-
-<main class="dashboard">
-    <section class="card pm">
-
-        <div class="header">
-            <div class="title">PM2.5</div>
-            <div class="code">SENSOR / 01</div>
+<body class="locked">
+  <div class="bokeh-layer">
+    <div class="bokeh"></div>
+    <div class="bokeh"></div>
+    <div class="bokeh"></div>
+    <div class="bokeh"></div>
+  </div>
+  <div class="stars-layer" id="starsLayer"></div>
+  <canvas id="fxCanvas"></canvas>
+  <div class="fairy-lights" id="fairyLights" aria-hidden="true"></div>
+  <div class="floating-controls">
+    <button class="ctrl-btn" id="themeBtn" type="button">🌙 โหมดดาววิบวับ</button>
+    <button class="ctrl-btn" id="musicBtn" type="button">🎵 เปิดกล่องเพลง</button>
+    <button class="ctrl-btn" id="fireworkBtn" type="button">🎆 จุดพลุฉลอง</button>
+  </div>
+  <div class="envelope-overlay" id="envelopeOverlay">
+    <div class="env-intro-text">
+      <div class="script-font">For My Dearest BB.Noey</div>
+      <p id="envStatusMsg">จดหมายปีใหม่จากหยาง ถึง BB.Noey(เนย) 💌</p>
+    </div>
+    <div class="lock-countdown-box" id="lockCountdownBox">
+      <div class="cd-unit"><span class="cd-num" id="cdDays">00</span><span class="cd-label">วัน</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cdHours">00</span><span class="cd-label">ชั่วโมง</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cdMins">00</span><span class="cd-label">นาที</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cdSecs">00</span><span class="cd-label">วินาที</span></div>
+    </div>
+    <div class="envelope-wrapper" id="envelopeWrapper" role="button" tabindex="0" aria-label="แตะเพื่อเปิดซองจดหมาย">
+      <div class="envelope-base">
+        <div class="envelope-letter">
+          <div class="mini-title">Happy New Year 2027</div>
+          <p>ถึง BB.Noey(เนย) คนเก่งของหยาง ❤️</p>
         </div>
-
-        <div class="value-box">
-            <div class="value" id="pm25">--</div>
-            <div class="unit">µg/m³</div>
-        </div>
-
-        <div>
-            <div class="status-row">
-                <div class="status">
-                    <span class="dot"></span>
-                    <span id="pmStatus">--</span>
-                </div>
-
-                <div class="time" id="pmTime">LIVE</div>
-            </div>
-
-            <div class="bar">
-                <div class="bar-fill" id="pmBar"></div>
-            </div>
-        </div>
-
+      </div>
+      <div class="envelope-front"></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal is-locked" id="waxSeal">🔒</div>
+    </div>
+  </div>
+  <main class="main-container">
+    <section class="section-block" id="hero">
+      <div class="hero-card">
+        <svg class="corner-svg tl" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 108C12 58 48 22 108 12" stroke="#ffb703" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/><circle cx="28" cy="28" r="14" fill="#ff9ebb" fill-opacity="0.7"/><circle cx="28" cy="28" r="6" fill="#ffd166"/><circle cx="54" cy="22" r="9" fill="#ffc2d4" fill-opacity="0.8"/><circle cx="22" cy="54" r="9" fill="#ffc2d4" fill-opacity="0.8"/></svg>
+        <svg class="corner-svg tr" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 108C12 58 48 22 108 12" stroke="#ffb703" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/><circle cx="28" cy="28" r="14" fill="#ff9ebb" fill-opacity="0.7"/><circle cx="28" cy="28" r="6" fill="#ffd166"/><circle cx="54" cy="22" r="9" fill="#ffc2d4" fill-opacity="0.8"/><circle cx="22" cy="54" r="9" fill="#ffc2d4" fill-opacity="0.8"/></svg>
+        <svg class="corner-svg bl" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 108C12 58 48 22 108 12" stroke="#ffb703" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/><circle cx="28" cy="28" r="14" fill="#ff9ebb" fill-opacity="0.7"/><circle cx="28" cy="28" r="6" fill="#ffd166"/><circle cx="54" cy="22" r="9" fill="#ffc2d4" fill-opacity="0.8"/><circle cx="22" cy="54" r="9" fill="#ffc2d4" fill-opacity="0.8"/></svg>
+        <svg class="corner-svg br" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 108C12 58 48 22 108 12" stroke="#ffb703" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/><circle cx="28" cy="28" r="14" fill="#ff9ebb" fill-opacity="0.7"/><circle cx="28" cy="28" r="6" fill="#ffd166"/><circle cx="54" cy="22" r="9" fill="#ffc2d4" fill-opacity="0.8"/><circle cx="22" cy="54" r="9" fill="#ffc2d4" fill-opacity="0.8"/></svg>
+        <div class="beating-heart">💖</div>
+        <div class="hero-en-title">Happy New Year 2027</div>
+        <h1 class="hero-th-headline">สวัสดีปีใหม่นะBB.Noey<br />ขอบคุณที่เป็นความน่ารักของเค้าในทุกวันนะ</h1>
+        <p class="hero-desc">ไม่ว่าปีที่ผ่านมาจะมีเรื่องเหนื่อยหรือเรื่องดีแค่ไหน<br />การมี <strong>เบ่บี๋BB.เนย</strong> อยู่ข้างๆคือของขวัญที่วิเศษที่สุดในชีวิตของเค้าเลยนะ✨</p>
+      </div>
     </section>
-    <section class="card co2">
-
-        <div class="header">
-            <div class="title">CO₂</div>
-            <div class="code">SENSOR / 02</div>
+    <section class="section-block" id="letter">
+      <div class="section-header">
+        <div class="section-badge">💌จดหมายจากใจหยาง</div>
+        <h2 class="section-title">เบ่บี๋คือผู้หญิงที่เค้ารักสุดใจ</h2>
+        <p class="section-subtitle">ลองค่อยๆอ่านนะเค้าตั้งใจเขียนทุกคำเลย</p>
+      </div>
+      <article class="letter-paper">
+        <div class="letter-content">
+          <div class="letter-greeting">ถึงBB.Noeyเนยคนเก่งของเค้า🌷</div>
+          <p>เผลอแป๊บเดียวเราก็เดินทางมาถึงสิ้นปี และก้าวเข้าสู่ปีใหม่ <span class="letter-highlight">2027</span> ด้วยกันแล้วนะ เค้าอยากใช้พื้นที่เล็กๆนี้ขอบคุณบ่บี๋จากใจจริง ขอบคุณที่เข้ามาทำให้ทุกๆ วันธรรมดาของเค้ากลายเป็นวันที่สดใส อบอุ่น และมีความหมายมากขึ้นกว่าเดิมตั้งเยอะเลย</p>
+          <p>ตลอดปีที่ผ่านมา เค้าชอบทุกโมเมนต์ที่มีเบ่บี๋อยู่ด้วย ชอบเสียงหัวเราะของเบ่บี๋ชอบเวลาที่เบ่บี๋เล่าเรื่องต่างๆให้ฟัง ชอบตอนที่เบ่บี๋งอแงนิดๆและชอบรอยยิ้มของเบ่บี๋ที่สุดในโลกเลยนะ <span class="letter-highlight">รู้ไหมว่าแค่ได้เห็นเบ่บี๋ยิ้ม เค้าก็หายเหนื่อยแล้ว</span></p>
+          <p>ในปีใหม่2027นี้ เค้าขอให้เบ่บี๋มีความสุขมากๆนะสุขภาพแข็งแรงไม่ปวดหัวไม่เจ็บป่วย และความสมหวังในทุกสิ่งที่เบ่บี๋ตั้งใจทำนะ และถ้าวันไหนเบ่บี๋รู้สึกเหนื่อยหรือท้อ เค้าอยากให้เบ่บี๋จำไว้เสมอว่า <span class="letter-highlight">หันมาเมื่อไหร่ก็จะเจอเค้ายืนรอรับฟังและกอดเบ่บี๋แน่นๆอยู่ตรงนี้เสมอนะ</span></p>
+          <p>ขอบคุณที่เลือกเดินข้างๆกันนะ ปีนี้ ปีหน้า และทุกๆ ปีต่อจากนี้ เค้าขอจองเบ่บี๋ไว้จับมือข้ามปีไปด้วยกันตลอดไปเลยนะ รักเบ่บี๋ที่สุดในโลกเลย❤️</p>
+          <div class="letter-sign">
+            <div>รักและเอ็นดูเบ่บี๋เสมอนะ</div>
+            <div class="from-name">จาก หยาง ของเนย💖</div>
+          </div>
         </div>
-
-        <div class="value-box">
-            <div class="value" id="co2">--</div>
-            <div class="unit">ppm</div>
-        </div>
-
-        <div>
-            <div class="status-row">
-                <div class="status">
-                    <span class="dot"></span>
-                    <span id="co2Status">--</span>
-                </div>
-
-                <div class="time" id="co2Time">LIVE</div>
-            </div>
-
-            <div class="bar">
-                <div class="bar-fill" id="co2Bar"></div>
-            </div>
-        </div>
-
+      </article>
     </section>
-    <section class="card temp">
-
-        <div class="header">
-            <div class="title">TEMPERATURE</div>
-            <div class="code">SENSOR / 03</div>
+    <section class="section-block" id="wishes">
+      <div class="section-header">
+        <div class="section-badge">🌟 คำอวยพรและสัญญาในปี 2027</div>
+        <h2 class="section-title">สิ่งที่หยางอยากมอบให้เนยในปีใหม่นี้</h2>
+        <p class="section-subtitle">ขอให้ปี 2027 ใจดีกับเนยเหมือนที่หยางอยากใจดีกับเนยทุกวัน</p>
+      </div>
+      <div class="timeline-grid">
+        <div class="wish-card">
+          <div class="wish-icon">🎀</div>
+          <h3>สุขภาพแข็งแรง ยิ้มได้ทุกวัน</h3>
+          <p>ขอให้เบ่บี๋นอนหลับสบาย ไม่ปวดหลัง กินของอร่อยๆทุกมื้อ ไม่เจ็บไม่ป่วย และมีรอยยิ้มที่สดใสตลอดเลยนะ</p>
         </div>
-
-        <div class="value-box">
-            <div class="value" id="temp">--</div>
-            <div class="unit">°C</div>
+        <div class="wish-card">
+          <div class="wish-icon">🌸</div>
+          <h3>สมหวังในทุกเรื่องที่ตั้งใจ</h3>
+          <p>ไม่ว่าจะเรื่องเรียน เรื่องงาน หรือความฝันอะไรที่เบ่บี๋บอกไว้ ขอให้ทุกอย่างราบรื่นและสำเร็จอย่างที่หวังเลยนะคนเก่ง</p>
         </div>
-
-        <div>
-            <div class="status-row">
-                <div class="status">
-                    <span class="dot"></span>
-                    <span id="tempStatus">--</span>
-                </div>
-
-                <div class="time" id="tempTime">LIVE</div>
-            </div>
-
-            <div class="bar">
-                <div class="bar-fill" id="tempBar"></div>
-            </div>
+        <div class="wish-card">
+          <div class="wish-icon">🫶</div>
+          <h3>สัญญาจะรับฟังและเข้าใจ</h3>
+          <p>ในปี 2027 เค้าสัญญาว่าจะเป็นแฟนที่น่ารักขึ้น ใจเย็นขึ้น รับฟังมากขึ้น และรักเบ่บี๋ให้มากขึ้นในทุกๆวัน</p>
         </div>
-
+        <div class="wish-card">
+          <div class="wish-icon">✈️</div>
+          <h3>เก็บความทรงจำดีๆ ด้วยกัน</h3>
+          <p>ขอให้ปีนี้เราได้ไปกินของอร่อยด้วยกันเยอะๆ ได้ถ่ายรูปสวยๆ และสร้างเรื่องราวน่ารักๆ เก็บไว้เล่าให้ฟังตอนแก่ไปด้วยกันนะ</p>
+        </div>
+      </div>
     </section>
-
-    <section class="card rh">
-
-        <div class="header">
-            <div class="title">HUMIDITY</div>
-            <div class="code">SENSOR / 04</div>
-        </div>
-
-        <div class="value-box">
-            <div class="value" id="rh">--</div>
-            <div class="unit">%</div>
-        </div>
-
-        <div>
-            <div class="status-row">
-                <div class="status">
-                    <span class="dot"></span>
-                    <span id="rhStatus">--</span>
-                </div>
-
-                <div class="time" id="rhTime">LIVE</div>
-            </div>
-
-            <div class="bar">
-                <div class="bar-fill" id="rhBar"></div>
-            </div>
-        </div>
-
+    <section class="section-block" id="hug">
+      <div class="hug-box">
+        <div class="section-badge">🤗 ปุ่มเติมพลังความรัก</div>
+        <h2 class="section-title" style="margin-top: 6px;">อยากกอดเบ่บี๋แน่นๆเลย</h2>
+        <p class="section-subtitle">กดปุ่มข้างล่างเพื่อส่งกอดอุ่นๆให้เค้านะ</p>
+        <button class="hug-btn" id="hugBtn" type="button"><span>ส่งกอดให้หยาง</span> <span>💖</span></button>
+        <div class="hug-counter-wrap">จำนวนกอดที่ส่งไปแล้ว: <span class="hug-counter-num" id="hugCount">0</span> ครั้ง</div>
+        <div class="hug-message-popup" id="hugMsgPopup">กดเยอะๆๆๆๆๆๆเลย✨</div>
+      </div>
     </section>
-
-</main>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCokbsEKvgAA4rh8vCHllzN6JI6mAiMvO8",
-  authDomain: "aqh1-a489f.firebaseapp.com",
-  databaseURL: "https://aqh1-a489f-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "aqh1-a489f",
-  storageBucket: "aqh1-a489f.firebasestorage.app",
-  messagingSenderId: "55292262149",
-  appId: "1:55292262149:web:f6e22933a766062951a96c",
-  measurementId: "G-NX0PPETGZ6"
-};
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-
-const currentRef = db.ref("Environment/Current");
-
-let data = {
-    pm25: null,
-    co2: null,
-    temp: null,
-    rh: null
-};
-
-const systemEl = document.getElementById("systemStatus");
-
-function updateDisplay() {
-
-    if (data.pm25 !== null) {
-        document.getElementById("pm25").textContent = Number(data.pm25).toFixed(1);
+  </main>
+  <footer class="footer">
+    <div class="script-font">With all my heart, Yang</div>
+    <p>สร้างขึ้นด้วยความรักทั้งหมดที่มี เพื่อ <strong>BB.เนย</strong> โดยเฉพาะ • Happy New Year 2027 🎆</p>
+    <p style="font-size: 0.82rem; margin-top: 6px; opacity: 0.78;">(ลองแตะที่ไหนก็ได้บนหน้าจอเพื่อจุดพลุฉลองปีใหม่ด้วยกันนะ ✨)</p>
+    <button class="close-letter-btn" id="closeLetterBtn" type="button">💌</button>
+  </footer>
+  <div class="toast-msg" id="toastMsg"></div>
+  <script>
+    const UNLOCK_TIME = new Date('2027-01-01T00:00:00').getTime();
+    let isUnlocked = Date.now() >= UNLOCK_TIME;
+    let isEnvelopeOpened = false;
+    let hasCelebratedUnlock = false;
+    const starsLayer = document.getElementById('starsLayer');
+    for (let i = 0; i < 90; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2.6 + 1.2;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.top = `${Math.random() * 100}%`;
+      star.style.setProperty('--dur', `${(Math.random() * 2.5 + 1.8).toFixed(2)}s`);
+      star.style.animationDelay = `${(Math.random() * 3).toFixed(2)}s`;
+      starsLayer.appendChild(star);
     }
-
-    if (data.co2 !== null) {
-        document.getElementById("co2").textContent = Math.round(data.co2);
+    const fairyLights = document.getElementById('fairyLights');
+    const bulbCount = window.innerWidth < 600 ? 12 : 22;
+    for (let i = 0; i < bulbCount; i++) {
+      const bulb = document.createElement('div');
+      bulb.className = 'bulb';
+      bulb.style.setProperty('--b-dur', `${(Math.random() * 1.4 + 1.4).toFixed(2)}s`);
+      bulb.style.setProperty('--b-delay', `${(Math.random() * 1.6).toFixed(2)}s`);
+      fairyLights.appendChild(bulb);
     }
-
-    if (data.temp !== null) {
-        document.getElementById("temp").textContent = Number(data.temp).toFixed(1);
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    function resizeCanvas() {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
     }
-
-    if (data.rh !== null) {
-        document.getElementById("rh").textContent = Number(data.rh).toFixed(1);
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    const particles = [];
+    const floatingItems = [];
+    const palette = ['#ff5c8a', '#ff85a2', '#ffd6e0', '#ffd166', '#ffb703', '#ffffff'];
+    for (let i = 0; i < 22; i++) {
+      floatingItems.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        size: Math.random() * 10 + 8,
+        speedY: Math.random() * 0.45 + 0.18,
+        speedX: (Math.random() - 0.5) * 0.32,
+        opacity: Math.random() * 0.4 + 0.16,
+        type: Math.random() > 0.45 ? 'heart' : 'petal',
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02
+      });
     }
-    if (data.pm25 !== null) {
-        let pmStatus =
-            data.pm25 <= 15 ? "GOOD" :
-            data.pm25 <= 25 ? "MODERATE" :
-            data.pm25 <= 35 ? "UNHEALTHY" :
-            "DANGER";
-
-        document.getElementById("pmStatus").textContent = pmStatus;
-        document.getElementById("pmBar").style.width =
-            Math.min(data.pm25 / 35 * 100, 100) + "%";
+    function drawHeart(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size / 20, size / 20);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.bezierCurveTo(-12, -8, -20, 4, 0, 18);
+      ctx.bezierCurveTo(20, 4, 12, -8, 0, 6);
+      ctx.fill();
+      ctx.restore();
     }
-    if (data.co2 !== null) {
-        let co2Status =
-            data.co2 <= 600 ? "EXCELLENT" :
-            data.co2 <= 800 ? "GOOD" :
-            data.co2 <= 1000 ? "MODERATE" :
-            "HIGH";
-
-        document.getElementById("co2Status").textContent = co2Status;
-        document.getElementById("co2Bar").style.width =
-            Math.min(data.co2 / 1500 * 100, 100) + "%";
+    function createFirework(x, y, count = 40) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+        const speed = Math.random() * 4.5 + 1.8;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.015 + 0.01,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          size: Math.random() * 3.2 + 1.8,
+          isHeart: Math.random() > 0.74
+        });
+      }
     }
-    if (data.temp !== null) {
-        let tempStatus =
-            data.temp < 21 ? "COLD" :
-            data.temp <= 26 ? "NORMAL" :
-            "HOT";
-
-        document.getElementById("tempStatus").textContent = tempStatus;
-        document.getElementById("tempBar").style.width =
-            Math.min(data.temp / 40 * 100, 100) + "%";
+    function animateCanvas() {
+      ctx.clearRect(0, 0, cw, ch);
+      for (const item of floatingItems) {
+        item.y -= item.speedY;
+        item.x += item.speedX + Math.sin(item.angle) * 0.2;
+        item.angle += item.spin;
+        if (item.y < -30) {
+          item.y = ch + 30;
+          item.x = Math.random() * cw;
+        }
+        if (item.type === 'heart') {
+          drawHeart(item.x, item.y, item.size, '#ff85a2', item.opacity);
+        } else {
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          ctx.rotate(item.angle);
+          ctx.globalAlpha = item.opacity;
+          ctx.fillStyle = '#ffd6e0';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, item.size * 0.65, item.size * 0.35, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        if (p.isHeart) {
+          drawHeart(p.x, p.y, p.size * 4, p.color, p.alpha);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(animateCanvas);
     }
-    if (data.rh !== null) {
-        let rhStatus =
-            data.rh < 30 ? "VERY DRY" :
-            data.rh < 40 ? "DRY" :
-            data.rh <= 60 ? "OPTIMAL" :
-            data.rh <= 70 ? "HUMID" :
-            "VERY HUMID";
-
-        document.getElementById("rhStatus").textContent = rhStatus;
-        document.getElementById("rhBar").style.width =
-            Math.min(data.rh, 100) + "%";
-    }
-    const now = new Date().toLocaleTimeString("th-TH", { hour12: false });
-    ["pmTime", "co2Time", "tempTime", "rhTime"].forEach(id => {
-        document.getElementById(id).textContent = now;
+    window.addEventListener('load', animateCanvas);
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('.envelope-wrapper')) return;
+      createFirework(e.clientX, e.clientY, 34);
     });
-}
-currentRef.on("value", (snapshot) => {
-
-    const val = snapshot.val();
-
-    if (!val) {
-        systemEl.textContent = "NO DATA";
-        return;
+    const envelopeOverlay = document.getElementById('envelopeOverlay');
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const closeLetterBtn = document.getElementById('closeLetterBtn');
+    const waxSeal = document.getElementById('waxSeal');
+    const envStatusMsg = document.getElementById('envStatusMsg');
+    const lockCountdownBox = document.getElementById('lockCountdownBox');
+    const cdDays = document.getElementById('cdDays');
+    const cdHours = document.getElementById('cdHours');
+    const cdMins = document.getElementById('cdMins');
+    const cdSecs = document.getElementById('cdSecs');
+    function pad(n) {
+      return String(n).padStart(2, '0');
     }
-
-    data.pm25 = val.pm25 !== undefined ? val.pm25 : data.pm25;
-    data.co2  = val.co2  !== undefined ? val.co2  : data.co2;
-    data.temp = val.temperature !== undefined ? val.temperature : data.temp;
-    data.rh   = val.humidity   !== undefined ? val.humidity   : data.rh;
-
-    systemEl.textContent = "SYSTEM ONLINE — LIVE FROM FIREBASE";
-
-    updateDisplay();
-
-}, (error) => {
-    console.error("Firebase read error:", error);
-    systemEl.textContent = "CONNECTION ERROR";
-});
-
-</script>
-
+    function launchCelebration() {
+      createFirework(cw * 0.25, ch * 0.3, 50);
+      setTimeout(() => createFirework(cw * 0.75, ch * 0.3, 50), 220);
+      setTimeout(() => createFirework(cw * 0.5, ch * 0.4, 60), 420);
+    }
+    function applyUnlockedState(celebrate) {
+      isUnlocked = true;
+      waxSeal.classList.remove('is-locked');
+      waxSeal.textContent = '❤️';
+      envStatusMsg.textContent = 'แตะที่ซองจดหมายเพื่อเปิดอ่านได้เลย 💌';
+      lockCountdownBox.style.display = 'none';
+      if (celebrate && !hasCelebratedUnlock) {
+        hasCelebratedUnlock = true;
+        launchCelebration();
+        showToast('ปลดล็อกแล้ว! แตะที่ซองจดหมายเพื่อเปิดอ่านนะเนย 💖');
+      }
+    }
+    function updateLockTimer() {
+      const diff = UNLOCK_TIME - Date.now();
+      if (diff <= 0) {
+        if (!isUnlocked) {
+          applyUnlockedState(true);
+        }
+        return;
+      }
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff / 3600000) % 24);
+      const mins = Math.floor((diff / 60000) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      cdDays.textContent = pad(days);
+      cdHours.textContent = pad(hours);
+      cdMins.textContent = pad(mins);
+      cdSecs.textContent = pad(secs);
+    }
+    if (isUnlocked) {
+      applyUnlockedState(false);
+    } else {
+      updateLockTimer();
+    }
+    setInterval(updateLockTimer, 1000);
+    function handleEnvelopeTap() {
+      if (!isUnlocked) {
+        envelopeWrapper.classList.remove('shaking');
+        void envelopeWrapper.offsetWidth;
+        envelopeWrapper.classList.add('shaking');
+        showToast('ยังไม่ถึงเวลาเปิดน้า รอก่อนแป๊บเดียว 💌');
+        return;
+      }
+      if (isEnvelopeOpened) return;
+      isEnvelopeOpened = true;
+      envelopeWrapper.classList.add('is-opening');
+      setTimeout(launchCelebration, 380);
+      setTimeout(() => {
+        envelopeOverlay.classList.add('opened');
+        document.body.classList.remove('locked');
+        observeSections();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        showToast('สวัสดีปีใหม่ 2027 นะเนย ❤️');
+      }, 1100);
+    }
+    envelopeWrapper.addEventListener('click', handleEnvelopeTap);
+    envelopeWrapper.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleEnvelopeTap();
+      }
+    });
+    closeLetterBtn.addEventListener('click', () => {
+      isEnvelopeOpened = false;
+      envelopeWrapper.classList.remove('is-opening');
+      envelopeOverlay.classList.remove('opened');
+      document.body.classList.add('locked');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      showToast('พับเก็บจดหมายเรียบร้อย 💌');
+    });
+    function observeSections() {
+      const blocks = document.querySelectorAll('.section-block');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.12 });
+      blocks.forEach((block) => observer.observe(block));
+    }
+    const hugBtn = document.getElementById('hugBtn');
+    const hugCountEl = document.getElementById('hugCount');
+    const hugMsgPopup = document.getElementById('hugMsgPopup');
+    let hugCount = 0;
+    const sweetMessages = [
+      'กอดแน่นๆ เลยนะคนเก่งของหยาง 🤗',
+      'รักเนยที่สุดในโลกเลย ❤️',
+      'อยู่ด้วยกันไปทุกปีเลยนะ ✨',
+      'จุ๊บเหม่งหนึ่งที หายเหนื่อยยัง? 😘',
+      'เนยน่ารักเกินต้านไปแล้ววว 🧸',
+      'ปี 2027 นี้หยางก็ยังรักเนยเหมือนเดิมนะ 💖',
+      'ขอกอดเพิ่มอีกหนึ่งล้านครั้งเลย! 🥰'
+    ];
+    hugBtn.addEventListener('click', () => {
+      hugCount += 1;
+      hugCountEl.textContent = hugCount;
+      const msg = sweetMessages[Math.floor(Math.random() * sweetMessages.length)];
+      hugMsgPopup.textContent = msg;
+      showToast(msg);
+      const rect = hugBtn.getBoundingClientRect();
+      createFirework(rect.left + rect.width / 2, rect.top, 42);
+    });
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('night-mode');
+      const isNight = document.body.classList.contains('night-mode');
+      themeBtn.innerHTML = isNight ? '☀️ โหมดพาสเทลอบอุ่น' : '🌙 โหมดดาววิบวับ';
+      themeBtn.classList.toggle('active', isNight);
+      showToast(isNight ? 'เปิดโหมดท้องฟ้าดาวระยิบระยับแล้ว ✨' : 'กลับมาโหมดชมพูพาสเทลน่ารักแล้ว 🌸');
+    });
+    const fireworkBtn = document.getElementById('fireworkBtn');
+    fireworkBtn.addEventListener('click', () => {
+      launchCelebration();
+      showToast('ปัง! สุขสันต์วันปีใหม่ 2027 นะเนย 🎆');
+    });
+    let toastTimer;
+    function showToast(text) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+    const musicBtn = document.getElementById('musicBtn');
+    let audioCtx = null;
+    let musicInterval = null;
+    let isPlaying = false;
+    const melody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392.0];
+    let noteIndex = 0;
+    function playChime(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.4);
+    }
+    musicBtn.addEventListener('click', () => {
+      if (!isPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        isPlaying = true;
+        musicBtn.classList.add('active');
+        musicBtn.innerHTML = '🎶 ปิดกล่องเพลง';
+        showToast('เปิดกล่องเพลงน่ารักๆ ให้เนยฟังแล้ว 🎵');
+        playChime(melody[noteIndex]);
+        noteIndex = (noteIndex + 1) % melody.length;
+        musicInterval = setInterval(() => {
+          playChime(melody[noteIndex]);
+          noteIndex = (noteIndex + 1) % melody.length;
+        }, 560);
+      } else {
+        isPlaying = false;
+        clearInterval(musicInterval);
+        musicBtn.classList.remove('active');
+        musicBtn.innerHTML = '🎵 เปิดกล่องเพลง';
+        showToast('พักเสียงเพลงไว้ก่อนนะ 🤍');
+      }
+    });
+  </script>
 </body>
 </html>
